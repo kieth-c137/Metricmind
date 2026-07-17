@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wise Wallet: Deal Duel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --felt-1:#0F4C3A;
+  --felt-2:#0B392B;
+  --paper:#FFF7E8;
+  --ink:#26201A;
+  --ink-soft:#5B5246;
+  --coin:#F5A623;
+  --coin-deep:#C97C0E;
+  --coral:#E85D4E;
+  --mint:#4FD8B8;
+  --food:#2F9E44;
+  --clothing:#1971C2;
+  --school:#7048E8;
+  --gadget:#E8590C;
+  --wild:#26201A;
+  --fair:#3FA66B;
+  --unfair:#D8483C;
+  --radius:16px;
+  --shadow: 0 6px 0 rgba(0,0,0,.18), 0 10px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.06), transparent 40%),
+    radial-gradient(circle at 80% 85%, rgba(255,255,255,.05), transparent 45%),
+    linear-gradient(160deg, var(--felt-1), var(--felt-2));
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+#app{position:relative; min-height:100vh; display:flex; align-items:stretch; justify-content:center;}
+.screen{display:none; width:100%; min-height:100vh; flex-direction:column; align-items:center; padding:22px 18px 40px; animation:fadeIn .35s ease;}
+.screen.active{display:flex;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+h1,h2,h3,.disp{font-family:'Baloo 2', sans-serif; font-weight:800; letter-spacing:.2px;}
+
+/* ---------- TITLE ---------- */
+.title-wrap{max-width:640px; text-align:center; margin-top:6vh; display:flex; flex-direction:column; align-items:center; gap:10px;}
+.logo-badge{
+  font-size:52px; width:110px; height:110px; border-radius:28px;
+  background:linear-gradient(160deg, var(--coin), var(--coin-deep));
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--shadow);
+  transform:rotate(-4deg);
+  margin-bottom:6px;
+}
+.title-wrap h1{color:var(--paper); font-size:clamp(30px,6vw,46px); margin:0; line-height:1.05;}
+.title-wrap .tagline{color:var(--mint); font-weight:800; font-size:15px; letter-spacing:.5px; text-transform:uppercase; margin-top:2px;}
+.title-wrap p.blurb{color:#DCEFE6; font-size:15px; max-width:460px; line-height:1.5; margin:14px 0 6px;}
+.btn{
+  font-family:'Baloo 2',sans-serif; font-weight:700; font-size:17px; color:var(--paper);
+  background:linear-gradient(160deg, var(--coral), #C6402F);
+  border:none; border-radius:14px; padding:14px 30px; cursor:pointer;
+  box-shadow:0 5px 0 #9E3223, 0 8px 18px rgba(0,0,0,.3);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn:hover{transform:translateY(-2px);}
+.btn:active{transform:translateY(2px); box-shadow:0 2px 0 #9E3223, 0 4px 10px rgba(0,0,0,.3);}
+.btn.secondary{background:linear-gradient(160deg, var(--mint), #2AAE8E); box-shadow:0 5px 0 #1F7C64, 0 8px 18px rgba(0,0,0,.3);}
+.btn.ghost{background:transparent; border:2px solid rgba(255,247,232,.5); color:var(--paper); box-shadow:none;}
+.btn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
+.receipt-strip{background:var(--paper); color:var(--ink); border-radius:12px; padding:10px 16px; font-size:13px; font-weight:700; box-shadow:var(--shadow); margin-top:18px;}
+
+/* ---------- SECTION HEADER ---------- */
+.section-head{max-width:760px; width:100%; text-align:center; margin-bottom:18px;}
+.section-head .eyebrow{color:var(--coin); font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:1.5px;}
+.section-head h2{color:var(--paper); font-size:clamp(22px,4vw,30px); margin:4px 0 6px;}
+.section-head p{color:#CFE7DC; font-size:14.5px; max-width:520px; margin:0 auto;}
+
+/* ---------- JOB GRID ---------- */
+.job-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; max-width:900px; width:100%;}
+.job-card{
+  background:var(--paper); border-radius:var(--radius); padding:16px; cursor:pointer;
+  box-shadow:var(--shadow); border:3px solid transparent; text-align:left;
+  transition:transform .12s ease, border-color .12s ease;
+  display:flex; flex-direction:column; gap:6px;
+}
+.job-card:hover{transform:translateY(-3px);}
+.job-card.selected{border-color:var(--coin-deep); background:#FFF1D2;}
+.job-card .job-top{display:flex; align-items:center; gap:10px;}
+.job-card .job-icon{font-size:30px;}
+.job-card .job-title{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:16px;}
+.job-card .job-wage{font-size:12.5px; color:var(--coin-deep); font-weight:800;}
+.job-card .job-diff{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:20px; margin-top:2px; width:fit-content;}
+.diff-Easy{background:#DCF6E3; color:var(--fair);}
+.diff-Medium{background:#FFEBC7; color:var(--coin-deep);}
+.diff-Hard{background:#FBDCDA; color:var(--unfair);}
+.job-card .job-desc{font-size:12.5px; color:var(--ink-soft); line-height:1.4;}
+.job-card .job-ability{font-size:12px; background:#EFEAE0; border-radius:8px; padding:6px 8px; font-weight:700; color:var(--ink);}
+
+/* ---------- GOAL SCREEN ---------- */
+.goal-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:720px; width:100%;}
+@media(max-width:600px){.goal-grid{grid-template-columns:1fr;}}
+.goal-card{
+  background:var(--paper); border-radius:20px; padding:26px 20px; text-align:center; cursor:pointer;
+  box-shadow:var(--shadow); border:3px solid transparent; transition:transform .12s ease;
+}
+.goal-card:hover{transform:translateY(-4px);}
+.goal-card .icon{font-size:44px;}
+.goal-card h3{margin:8px 0 4px; font-size:20px;}
+.goal-card p{font-size:13px; color:var(--ink-soft); line-height:1.5; margin:0;}
+.goal-card.consumer{border-color:var(--clothing);}
+.goal-card.seller{border-color:var(--coin-deep);}
+
+/* ---------- BULLETIN SCREEN ---------- */
+.bulletin-card{
+  background:var(--paper); border-radius:20px; box-shadow:var(--shadow); max-width:520px; width:100%;
+  padding:0; overflow:hidden; text-align:left;
+}
+.bulletin-head{
+  background:repeating-linear-gradient(135deg, var(--coin) 0px, var(--coin) 10px, var(--coin-deep) 10px, var(--coin-deep) 20px);
+  color:#fff; padding:10px 18px; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:12.5px;
+  letter-spacing:1px; text-transform:uppercase; display:flex; align-items:center; gap:8px;
+}
+.bulletin-body{padding:20px 22px;}
+.bulletin-icon{font-size:38px;}
+.bulletin-body h2{margin:6px 0 2px; font-size:21px;}
+.bulletin-body .season-focus{font-size:12.5px; color:var(--ink-soft); margin-bottom:8px;}
+.bulletin-rule{background:#F1ECE0; border-radius:12px; padding:10px 14px; font-size:13px; margin-top:8px; display:flex; gap:10px; align-items:flex-start;}
+.bulletin-rule .br-icon{font-size:18px;}
+.event-alert{
+  margin-top:14px; background:#26201A; color:var(--paper); border-radius:14px; padding:12px 14px;
+  display:flex; gap:10px; align-items:flex-start;
+}
+.event-alert .ea-icon{font-size:24px;}
+.event-alert .ea-title{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; color:var(--coin);}
+.event-alert .ea-desc{font-size:12.5px; opacity:.9; margin-top:2px;}
+.practice-badge{
+  display:inline-flex; align-items:center; gap:6px; background:rgba(255,247,232,.12); color:#CFE7DC;
+  font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:20px; margin-top:10px;
+}
+.season-pill-game{
+  display:inline-flex; align-items:center; gap:5px; background:var(--paper); border-radius:20px;
+  padding:4px 10px; font-size:11.5px; font-weight:800; color:var(--ink); box-shadow:var(--shadow);
+}
+
+/* ---------- REVEAL SCREEN ---------- */
+.reveal-card{background:var(--paper); border-radius:20px; box-shadow:var(--shadow); max-width:520px; width:100%; padding:22px; text-align:center;}
+.reveal-card .loc{font-size:12px; text-transform:uppercase; letter-spacing:1.2px; font-weight:800; color:var(--coin-deep);}
+.reveal-card .prod-icon{font-size:56px; margin:8px 0;}
+.reveal-card h2{margin:0 0 2px; font-size:22px;}
+.reveal-card .price-row{display:flex; justify-content:center; gap:18px; margin:14px 0; flex-wrap:wrap;}
+.pricebox{background:#F1ECE0; border-radius:12px; padding:8px 16px; min-width:100px;}
+.pricebox .lbl{font-size:10.5px; font-weight:800; color:var(--ink-soft); text-transform:uppercase;}
+.pricebox .val{font-family:'Baloo 2',sans-serif; font-size:18px; font-weight:700;}
+.badge-row{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;}
+.badge{font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:20px; background:#EFEAE0;}
+.motive{margin-top:16px; background:#26201A; color:var(--paper); border-radius:14px; padding:12px 14px; font-size:13px; display:flex; gap:10px; align-items:center; text-align:left;}
+.motive .m-icon{font-size:26px;}
+
+/* ---------- GAME SCREEN ---------- */
+#scr-game{padding-top:12px; max-width:980px; margin:0 auto;}
+.game-top{width:100%; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;}
+.round-dots{display:flex; gap:6px;}
+.rdot{width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,.25); border:2px solid rgba(255,255,255,.4);}
+.rdot.done-win{background:var(--fair); border-color:var(--fair);}
+.rdot.done-lose{background:var(--unfair); border-color:var(--unfair);}
+.rdot.done-master{background:var(--coin); border-color:var(--coin);}
+.rdot.current{box-shadow:0 0 0 3px rgba(255,255,255,.3);}
+.score-pill{background:var(--paper); border-radius:20px; padding:5px 14px; font-weight:800; font-size:13px; box-shadow:var(--shadow);}
+.role-pill{border-radius:20px; padding:5px 14px; font-weight:800; font-size:12.5px; color:var(--paper);}
+.role-pill.consumer{background:var(--clothing);}
+.role-pill.seller{background:var(--coin-deep);}
+
+.gauge-wrap{width:100%; background:rgba(0,0,0,.2); border-radius:16px; padding:12px 16px; margin-bottom:10px;}
+.gauge-labels{display:flex; justify-content:space-between; font-size:11px; color:#CFE7DC; font-weight:700; margin-bottom:5px;}
+.gauge-track{position:relative; height:16px; border-radius:10px; background:linear-gradient(90deg, var(--unfair) 0%, var(--unfair) 22%, var(--fair) 22%, var(--fair) 78%, var(--unfair) 78%, var(--unfair) 100%); overflow:visible;}
+.gauge-marker{position:absolute; top:-7px; width:4px; height:30px; background:var(--paper); border-radius:3px; box-shadow:0 0 0 2px var(--ink), 0 2px 6px rgba(0,0,0,.4); transition:left .35s ease;}
+.gauge-price{text-align:center; margin-top:6px; font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--paper); font-size:15px;}
+
+.opp-area, .player-area{width:100%; display:flex; flex-direction:column; align-items:center; gap:6px;}
+.hand-label{font-size:11.5px; font-weight:800; color:#CFE7DC; text-transform:uppercase; letter-spacing:1px;}
+.opp-hand{display:flex; justify-content:center; gap:-10px;}
+.card-back{
+  width:44px; height:62px; border-radius:8px; margin-left:-16px;
+  background:repeating-linear-gradient(135deg, #7048E8, #7048E8 6px, #5C34C9 6px, #5C34C9 12px);
+  border:2px solid var(--paper); box-shadow:0 3px 6px rgba(0,0,0,.3);
+}
+.opp-hand .card-back:first-child{margin-left:0;}
+
+.center-table{display:flex; align-items:center; justify-content:center; gap:22px; margin:12px 0; flex-wrap:wrap;}
+.pile{display:flex; flex-direction:column; align-items:center; gap:4px;}
+.pile-label{font-size:10.5px; color:#CFE7DC; font-weight:800; text-transform:uppercase;}
+.draw-pile{
+  width:60px; height:84px; border-radius:10px;
+  background:repeating-linear-gradient(135deg, #7048E8, #7048E8 6px, #5C34C9 6px, #5C34C9 12px);
+  border:2px solid var(--paper); box-shadow:0 4px 8px rgba(0,0,0,.35); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; color:var(--paper); font-size:22px;
+  transition:transform .1s ease;
+}
+.draw-pile:hover{transform:translateY(-2px);}
+.draw-pile.pulse{animation:pulseGlow 1.1s infinite;}
+@keyframes pulseGlow{0%,100%{box-shadow:0 4px 8px rgba(0,0,0,.35);} 50%{box-shadow:0 0 0 8px rgba(245,166,35,.35), 0 4px 8px rgba(0,0,0,.35);}}
+
+.gcard{
+  width:60px; height:84px; border-radius:10px; background:var(--paper);
+  border:3px solid var(--ink); box-shadow:0 4px 8px rgba(0,0,0,.3);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  position:relative; font-family:'Baloo 2',sans-serif;
+}
+.gcard .gc-icon{font-size:20px;}
+.gcard .gc-val{font-size:15px; font-weight:800; margin-top:1px;}
+.gcard.color-food{border-color:var(--food); color:var(--food);}
+.gcard.color-clothing{border-color:var(--clothing); color:var(--clothing);}
+.gcard.color-school{border-color:var(--school); color:var(--school);}
+.gcard.color-gadget{border-color:var(--gadget); color:var(--gadget);}
+.gcard.color-wild{border-color:var(--wild); color:var(--paper); background:linear-gradient(135deg, var(--food), var(--clothing) 33%, var(--gadget) 66%, var(--school));}
+.gcard.color-wild .gc-val, .gcard.color-wild .gc-icon{color:var(--paper); text-shadow:0 1px 2px rgba(0,0,0,.5);}
+
+.player-hand{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; padding:6px 4px 4px; min-height:96px;}
+.player-hand .gcard{width:66px; height:92px; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease;}
+.player-hand .gcard:hover:not(.illegal){transform:translateY(-10px); box-shadow:0 8px 14px rgba(0,0,0,.4);}
+.player-hand .gcard.illegal{opacity:.4; cursor:not-allowed;}
+.player-hand .gcard .gc-icon{font-size:22px;}
+.player-hand .gcard .gc-val{font-size:16px;}
+
+.log-box{
+  width:100%; max-width:560px; background:rgba(0,0,0,.25); border-radius:12px; padding:8px 12px;
+  font-size:12.5px; color:#DCEFE6; height:52px; overflow:hidden; margin:6px 0; text-align:center;
+  display:flex; align-items:center; justify-content:center; font-weight:700;
+}
+
+.turn-flag{font-size:12.5px; font-weight:800; padding:4px 12px; border-radius:20px; margin-bottom:6px;}
+.turn-flag.you{background:var(--mint); color:#0B392B;}
+.turn-flag.ai{background:var(--coral); color:var(--paper);}
+
+/* ---------- MODALS ---------- */
+.modal-overlay{position:fixed; inset:0; background:rgba(10,20,15,.7); display:none; align-items:center; justify-content:center; z-index:50; padding:20px;}
+.modal-overlay.active{display:flex;}
+.modal-box{background:var(--paper); border-radius:18px; padding:22px; max-width:400px; width:100%; text-align:center; box-shadow:var(--shadow);}
+.modal-box h3{margin:0 0 4px;}
+.modal-box p{font-size:13px; color:var(--ink-soft); margin:0 0 14px;}
+.color-choices{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.color-choice{border-radius:12px; padding:16px 8px; font-weight:800; color:#fff; cursor:pointer; font-family:'Baloo 2',sans-serif; border:none; font-size:14px;}
+.color-choice.food{background:var(--food);} .color-choice.clothing{background:var(--clothing);}
+.color-choice.school{background:var(--school);} .color-choice.gadget{background:var(--gadget);}
+.dir-choices{display:flex; gap:12px; justify-content:center;}
+.dir-choice{flex:1; border-radius:14px; padding:16px 10px; cursor:pointer; border:3px solid transparent; background:#F1ECE0; font-weight:800; font-family:'Baloo 2',sans-serif;}
+.dir-choice.down{color:var(--fair);} .dir-choice.up{color:var(--unfair);}
+.dir-choice:hover{border-color:var(--coin-deep);}
+
+/* round end overlay */
+.round-end-box{background:var(--paper); border-radius:20px; padding:24px; max-width:420px; width:100%; text-align:center; box-shadow:var(--shadow);}
+.round-end-box .verdict-icon{font-size:44px;}
+.round-end-box h2{margin:6px 0 2px;}
+.round-end-box .sub{font-size:13px; color:var(--ink-soft); margin-bottom:10px;}
+.calc-table{text-align:left; background:#F1ECE0; border-radius:12px; padding:12px 14px; font-size:13px; margin:10px 0;}
+.calc-row{display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px dashed #D9D0BF;}
+.calc-row:last-child{border-bottom:none; font-weight:800; padding-top:6px;}
+.deal-master-tag{display:inline-block; margin-top:6px; background:var(--coin); color:#4A2E00; font-weight:800; font-size:12px; padding:4px 12px; border-radius:20px;}
+
+/* ---------- FINAL SCREEN ---------- */
+.final-card{background:var(--paper); border-radius:22px; padding:28px 24px; max-width:520px; width:100%; text-align:center; box-shadow:var(--shadow);}
+.final-card .trophy{font-size:56px;}
+.round-recap{text-align:left; margin:16px 0; display:flex; flex-direction:column; gap:6px;}
+.recap-row{display:flex; align-items:center; justify-content:space-between; background:#F1ECE0; border-radius:10px; padding:7px 12px; font-size:12.5px; font-weight:700;}
+.recap-row .rr-status{font-size:11px; padding:2px 9px; border-radius:20px; font-weight:800;}
+.rr-win{background:#DCF6E3; color:var(--fair);} .rr-lose{background:#FBDCDA; color:var(--unfair);} .rr-master{background:#FFEBC7; color:var(--coin-deep);}
+.coins-final{font-family:'Baloo 2',sans-serif; font-size:28px; color:var(--coin-deep); font-weight:800; margin:8px 0;}
+
+.footer-note{margin-top:26px; font-size:11px; color:rgba(255,247,232,.45); text-align:center;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TITLE -->
+  <section id="scr-title" class="screen active">
+    <div class="title-wrap">
+      <div class="logo-badge">🪙</div>
+      <h1>Wise Wallet<br>Deal Duel</h1>
+      <div class="tagline">Play Smart · Spend Smarter · Earn Fairer</div>
+      <p class="blurb">An UNO-style marketplace duel. Work a job, choose why you're shopping, and race to close a fair deal — one card at a time.</p>
+      <button class="btn" id="btn-start">Enter Wise Wallet Academy</button>
+      <div class="receipt-strip">🎒 5 Rounds · 🏷️ Real Discounts &amp; VAT · 🤝 Fair Deals Win Big</div>
+      <div class="practice-badge">🖥️ Practice Mode — built-in opponent logic, not an AI assistant</div>
+    </div>
+  </section>
+
+  <!-- MARKETPLACE BULLETIN -->
+  <section id="scr-bulletin" class="screen">
+    <div class="section-head">
+      <div class="eyebrow">The Living Marketplace</div>
+      <h2>Today's Marketplace Bulletin</h2>
+      <p>The academy economy shifts with the school calendar. Read the bulletin — it sets special rules for this whole match.</p>
+    </div>
+    <div class="bulletin-card" id="bulletin-card"></div>
+    <button class="btn" id="btn-bulletin-continue" style="margin-top:18px;">Continue to Job Selection</button>
+  </section>
+
+  <!-- JOB SELECT -->
+  <section id="scr-job" class="screen">
+    <div class="section-head">
+      <div class="eyebrow">Step 1 · Wage Earner System</div>
+      <h2>Choose your Temporary Job</h2>
+      <p>Money doesn't appear automatically — it's earned. Your job sets your daily wage and gives you a special ability for every round.</p>
+    </div>
+    <div class="job-grid" id="job-grid"></div>
+    <button class="btn" id="btn-job-confirm" style="margin-top:18px;" disabled>Confirm Job</button>
+  </section>
+
+  <!-- GOAL SELECT -->
+  <section id="scr-goal" class="screen">
+    <div class="section-head">
+      <div class="eyebrow">Step 2 · Choose Your Goal</div>
+      <h2>Why are you entering the marketplace today?</h2>
+      <p>This decides your role for the whole match. Consumers and Sellers are always matched against each other.</p>
+    </div>
+    <div class="goal-grid">
+      <div class="goal-card consumer" id="pick-consumer">
+        <div class="icon">🛒</div>
+        <h3>I Need Something</h3>
+        <p>Buy a product you need. Stay within budget, use discounts wisely, and protect your consumer rights.</p>
+      </div>
+      <div class="goal-card seller" id="pick-seller">
+        <div class="icon">🏪</div>
+        <h3>I Need Money</h3>
+        <p>Sell fairly to earn commission. Apply VAT correctly and keep your customer satisfied.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVEAL -->
+  <section id="scr-reveal" class="screen">
+    <div class="section-head">
+      <div class="eyebrow">Step 3 · Matchmaking &amp; Marketplace Reveal</div>
+      <h2>Your Deal Duel is set</h2>
+      <p>You've been matched with an opponent who wants the opposite thing you do.</p>
+    </div>
+    <div class="reveal-card" id="reveal-card"></div>
+    <button class="btn" id="btn-reveal-start" style="margin-top:18px;">Begin Round 1</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="scr-game" class="screen">
+    <div class="game-top">
+      <div class="round-dots" id="round-dots"></div>
+      <div class="season-pill-game" id="season-pill-game"></div>
+      <div class="role-pill" id="role-pill-game"></div>
+      <div class="score-pill" id="score-pill">🪙 0</div>
+    </div>
+
+    <div class="gauge-wrap">
+      <div class="gauge-labels"><span>💸 Underpriced</span><span>🤝 Fair Deal Zone</span><span>💰 Overpriced</span></div>
+      <div class="gauge-track"><div class="gauge-marker" id="gauge-marker" style="left:50%;"></div></div>
+      <div class="gauge-price" id="gauge-price">Deal Total: ₱0</div>
+    </div>
+
+    <div class="opp-area">
+      <div class="hand-label" id="opp-hand-label">Opponent</div>
+      <div class="opp-hand" id="opp-hand"></div>
+    </div>
+
+    <div class="turn-flag" id="turn-flag">Your turn</div>
+
+    <div class="center-table">
+      <div class="pile">
+        <div class="pile-label">Draw</div>
+        <div class="draw-pile" id="draw-pile">🂠</div>
+      </div>
+      <div class="pile">
+        <div class="pile-label">On the Table</div>
+        <div id="discard-slot"></div>
+      </div>
+    </div>
+
+    <div class="log-box" id="log-box">The deal begins…</div>
+
+    <div class="player-area">
+      <div class="hand-label">Your Hand</div>
+      <div class="player-hand" id="player-hand"></div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="scr-final" class="screen">
+    <div class="final-card" id="final-card"></div>
+    <button class="btn" id="btn-play-again" style="margin-top:18px;">Play a New Match</button>
+  </section>
+
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-color">
+  <div class="modal-box">
+    <h3>🤝 Haggle — Pick a Category</h3>
+    <p>Choose which product category the deal continues in.</p>
+    <div class="color-choices">
+      <button class="color-choice food" data-color="food">🍔 Food</button>
+      <button class="color-choice clothing" data-color="clothing">👕 Clothing</button>
+      <button class="color-choice school" data-color="school">📚 School</button>
+      <button class="color-choice gadget" data-color="gadget">🎮 Gadgets</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-dir">
+  <div class="modal-box">
+    <h3>Negotiate the Price</h3>
+    <p>Push the deal total up or down by 10%.</p>
+    <div class="dir-choices">
+      <button class="dir-choice down" id="dir-down">⬇️ <span id="dir-down-pct">-10%</span><br><span style="font-weight:600;font-size:11px;">Favor the Consumer</span></button>
+      <button class="dir-choice up" id="dir-up">⬆️ <span id="dir-up-pct">+10%</span><br><span style="font-weight:600;font-size:11px;">Favor the Seller</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-round-end">
+  <div class="round-end-box" id="round-end-box"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= DATA ================= */
+const COLORS = ["food","clothing","school","gadget"];
+const COLOR_META = {
+  food:{icon:"🍔", label:"Food"},
+  clothing:{icon:"👕", label:"Clothing"},
+  school:{icon:"📚", label:"School"},
+  gadget:{icon:"🎮", label:"Gadgets"}
+};
+
+const JOBS = [
+  {id:"fastfood", icon:"🍔", title:"Fast Food Crew", wage:700, diff:"Easy",
+   desc:"Quick shifts, quick tips. Great for beginners learning the marketplace.",
+   ability:"Starts every round with a bonus Discount card.", bonus:"discount"},
+  {id:"cashier", icon:"🛒", title:"Grocery Store Cashier", wage:750, diff:"Easy",
+   desc:"You know a good deal when you scan one.",
+   ability:"Starts every round with a bonus Cashback card.", bonus:"cashback"},
+  {id:"tutor", icon:"📚", title:"Tutor", wage:850, diff:"Medium",
+   desc:"Sharp with numbers — you can talk any price up or down.",
+   ability:"Starts every round with a bonus Haggle card.", bonus:"haggle"},
+  {id:"rider", icon:"🛵", title:"Delivery Rider", wage:900, diff:"Medium",
+   desc:"Always moving, always drawing more options.",
+   ability:"Draws one extra card at the start of every round.", bonus:"extradraw"},
+  {id:"vendor", icon:"🏪", title:"Market Vendor Assistant", wage:850, diff:"Medium",
+   desc:"You've watched the stalls long enough to know their tricks.",
+   ability:"If selling: starts with a bonus Budget Alert card.", bonus:"vendorassist"},
+  {id:"event", icon:"🎪", title:"Event Staff", wage:1000, diff:"Hard",
+   desc:"High energy, high reward — the busiest job on the roster.",
+   ability:"Earns +50 bonus Wise Coins at the end of the match.", bonus:"eventbonus"}
+];
+
+const NEED_CARDS = [
+  {icon:"🎒", name:"School Backpack", importance:"Essential"},
+  {icon:"📚", name:"School Supplies", importance:"Essential"},
+  {icon:"👟", name:"Running Shoes", importance:"Optional"},
+  {icon:"🍚", name:"Weekly Groceries", importance:"Essential"},
+  {icon:"💊", name:"Medicine", importance:"Essential"},
+  {icon:"🎨", name:"Art Materials", importance:"Optional"},
+  {icon:"🧪", name:"Science Project Materials", importance:"Essential"},
+  {icon:"⚽", name:"Sports Equipment", importance:"Optional"}
+];
+
+const INCOME_GOALS = [
+  {icon:"🎓", name:"Save for College"},
+  {icon:"💻", name:"Save for a Laptop"},
+  {icon:"🚲", name:"Buy a Bicycle"},
+  {icon:"🎉", name:"Save for a School Trip"},
+  {icon:"📖", name:"Buy Reference Books"},
+  {icon:"🏠", name:"Help with Household Expenses"},
+  {icon:"🎮", name:"Save for a Gaming Console"}
+];
+
+const PRODUCTS = [
+  {loc:"Campus Bookstore", icon:"🧮", name:"Scientific Calculator", base:1200, color:"school"},
+  {loc:"School Canteen", icon:"🍱", name:"Baon Meal Set", base:150, color:"food"},
+  {loc:"Public Market", icon:"🥦", name:"Weekly Vegetables", base:450, color:"food"},
+  {loc:"Shopping Mall", icon:"👟", name:"Running Shoes", base:1800, color:"clothing"},
+  {loc:"Convenience Store", icon:"✏️", name:"School Supplies Bundle", base:300, color:"school"},
+  {loc:"Online Marketplace", icon:"🎧", name:"Wireless Earbuds", base:900, color:"gadget"},
+  {loc:"School Fair", icon:"🎨", name:"Handmade Crafts", base:250, color:"clothing"},
+  {loc:"Weekend Bazaar", icon:"🚲", name:"Bicycle Helmet", base:600, color:"gadget"}
+];
+
+const FAIR_MIN_MULT = 0.85;
+const FAIR_MAX_MULT = 1.20;
+const TOTAL_ROUNDS = 5;
+
+/* Default card multipliers — seasons/events can override these for the whole match */
+const DEFAULT_MULTS = {discount:0.95, vat:1.12, cashback:0.97, haggle:0.10, budgetalert:1.15};
+
+const SEASON_EVENTS = [
+  {id:"backtoschool", icon:"📚", name:"Back-to-School Week",
+   focus:"School supplies, uniforms, bags, calculators",
+   rule:"Student Discount cards are stronger — Discount now cuts 8% instead of 5%.",
+   weights:{school:3, clothing:1.5, gadget:1, food:0.5},
+   overrides:{discount:0.92}},
+  {id:"nutrition", icon:"🥗", name:"Nutrition Month",
+   focus:"Healthy food, lunch items, groceries",
+   rule:"Healthy purchases pay off — Cashback now returns 5% instead of 3%.",
+   weights:{food:3, school:1, clothing:1, gadget:0.6},
+   overrides:{cashback:0.95}},
+  {id:"buwanngwika", icon:"🇵🇭", name:"Buwan ng Wika",
+   focus:"Filipino-made products, local crafts, books",
+   rule:"Local goods invite bigger negotiations — Haggle now swings 14% instead of 10%.",
+   weights:{school:2, clothing:2, food:1, gadget:0.6},
+   overrides:{haggle:0.14}},
+  {id:"consumerwelfare", icon:"🛡️", name:"Consumer Welfare Month",
+   focus:"Consumer rights, reading labels, product comparisons",
+   rule:"Shoppers are protected — Budget Alert only adds 10% instead of 15%.",
+   weights:{food:1.3, clothing:1.3, school:1.3, gadget:1.3},
+   overrides:{budgetalert:1.10}},
+  {id:"intramurals", icon:"🏃", name:"Intramurals",
+   focus:"Sports equipment, water bottles, jerseys, shoes",
+   rule:"Gear flies off the shelves — VAT eases slightly to 8% instead of 12%.",
+   weights:{clothing:2.5, gadget:2, food:0.8, school:0.6},
+   overrides:{vat:1.08}},
+  {id:"sciencefair", icon:"🔬", name:"Science Fair",
+   focus:"Project materials, electronics, stationery",
+   rule:"Calculators and materials take the spotlight this week.",
+   weights:{school:3, gadget:2.2, clothing:0.6, food:0.5},
+   overrides:{}},
+  {id:"christmas", icon:"🎄", name:"Christmas Bazaar",
+   focus:"Gifts, decorations, food baskets",
+   rule:"Holiday demand pushes prices — VAT rises to 16% instead of 12%.",
+   weights:{food:2, clothing:2, gadget:1.5, school:0.8},
+   overrides:{vat:1.16}},
+  {id:"valentines", icon:"❤️", name:"Valentine's Fair",
+   focus:"Flowers, chocolates, greeting cards",
+   rule:"Gift-givers get a break — Cashback now returns 6% instead of 3%.",
+   weights:{food:2, clothing:2, school:0.6, gadget:0.6},
+   overrides:{cashback:0.94}},
+  {id:"graduation", icon:"🎓", name:"Graduation Week",
+   focus:"Formal wear, graduation gifts, memorabilia",
+   rule:"Luxury items tempt overspending — Budget Alert hits harder at +18%.",
+   weights:{clothing:3, gadget:2, food:0.6, school:0.8},
+   overrides:{budgetalert:1.18}}
+];
+
+const DYNAMIC_EVENTS = [
+  {id:"inflation", icon:"📉", name:"Inflation",
+   desc:"Most prices increase this match. Base prices are 15% higher."},
+  {id:"fuel", icon:"⛽", name:"Fuel Price Increase",
+   desc:"Shipping-related costs rise. VAT effects are 5% stronger this match."},
+  {id:"typhoon", icon:"🌧️", name:"Typhoon Warning",
+   desc:"Emergency supplies are in high demand. Food and School items appear far more often."},
+  {id:"flashsale", icon:"🛒", name:"Flash Sale",
+   desc:"Certain products are deeply discounted. Discount cards cut 10% this match."},
+  {id:"limitedstock", icon:"📦", name:"Limited Stock",
+   desc:"Only one product category can be purchased this match — every round trades in it, and no Haggle or Budget Alert cards are in play."},
+  {id:"foundationday", icon:"🎉", name:"Foundation Day Sale",
+   desc:"Campus stores offer exclusive promos. You'll start the match with a flat +25 Wise Coins."}
+];
+const DYNAMIC_EVENT_CHANCE = 0.4;
+
+/* ================= STATE ================= */
+let state = {
+  job:null,
+  role:null,           // "consumer" | "seller"
+  needCard:null,
+  incomeGoal:null,
+  usedProducts:[],
+  round:0,
+  roundResults:[],      // {win, master, base, final, product}
+  coins:0,
+  season:null,          // active school-calendar event for this match
+  dynamicEvent:null,    // active random event for this match (or null)
+  // per-round runtime
+  rt:null
+};
+
+/* Effective card multiplier for this match: season override, then event delta on top */
+function getMult(kind){
+  let v = DEFAULT_MULTS[kind];
+  if(state.season && state.season.overrides && (kind in state.season.overrides)){
+    v = state.season.overrides[kind];
+  }
+  if(state.dynamicEvent){
+    if(state.dynamicEvent.id==="fuel" && kind==="vat"){ v = v + 0.05; }
+    if(state.dynamicEvent.id==="flashsale" && kind==="discount"){ v = Math.min(v, 0.90); }
+  }
+  return v;
+}
+
+/* ================= UTIL ================= */
+function $(id){return document.getElementById(id);}
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function peso(n){return "₱"+Math.round(n).toLocaleString();}
+
+/* ================= BUILD DECK ================= */
+function makeDeck(){
+  let deck = [];
+  let uid = 0;
+  const limited = state.dynamicEvent && state.dynamicEvent.id==="limitedstock";
+  const colorsInPlay = limited ? [state.dynamicEvent.lockedColor] : COLORS;
+
+  colorsInPlay.forEach(color=>{
+    for(let v=0; v<=9; v++){
+      deck.push({id:"c"+(uid++), kind:"number", color, value:v});
+    }
+    const specialCopies = limited ? 4 : 2;
+    for(let i=0;i<specialCopies;i++){
+      deck.push({id:"c"+(uid++), kind:"discount", color});
+      deck.push({id:"c"+(uid++), kind:"vat", color});
+      deck.push({id:"c"+(uid++), kind:"cashback", color});
+    }
+  });
+  if(!limited){
+    for(let i=0;i<3;i++){
+      deck.push({id:"c"+(uid++), kind:"haggle", color:"wild"});
+      deck.push({id:"c"+(uid++), kind:"budgetalert", color:"wild"});
+    }
+  }
+  return shuffle(deck);
+}
+
+function bonusCardFor(kind){
+  const uid = "bonus-"+Math.random().toString(36).slice(2);
+  if(kind==="discount") return {id:uid, kind:"discount", color:pick(COLORS)};
+  if(kind==="cashback") return {id:uid, kind:"cashback", color:pick(COLORS)};
+  if(kind==="haggle") return {id:uid, kind:"haggle", color:"wild"};
+  if(kind==="vendorassist") return {id:uid, kind:"budgetalert", color:"wild"};
+  return null;
+}
+
+/* ================= CARD RENDER HELPERS ================= */
+function pct(mult){
+  const p = Math.round(Math.abs(mult-1)*100);
+  return (mult<1 ? "-":"+") + p + "%";
+}
+function cardMeta(card){
+  switch(card.kind){
+    case "number": return {icon:COLOR_META[card.color].icon, label:String(card.value)};
+    case "discount": return {icon:"🏷️", label:pct(getMult("discount"))};
+    case "vat": return {icon:"🧾", label:pct(getMult("vat"))};
+    case "cashback": return {icon:"💵", label:pct(getMult("cashback"))};
+    case "haggle": return {icon:"🤝", label:"Haggle ±"+Math.round(getMult("haggle")*100)+"%"};
+    case "budgetalert": return {icon:"🚨", label:pct(getMult("budgetalert"))};
+  }
+}
+function cardColorClass(card){
+  return "color-"+(card.color==="wild"?"wild":card.color);
+}
+function renderCardEl(card, interactive, legal){
+  const meta = cardMeta(card);
+  const div = document.createElement("div");
+  div.className = "gcard " + cardColorClass(card) + (interactive && !legal ? " illegal":"");
+  div.innerHTML = `<div class="gc-icon">${meta.icon}</div><div class="gc-val">${meta.label}</div>`;
+  return div;
+}
+
+/* ================= JOB SCREEN ================= */
+function initJobScreen(){
+  const grid = $("job-grid");
+  grid.innerHTML = "";
+  JOBS.forEach(job=>{
+    const el = document.createElement("div");
+    el.className = "job-card";
+    el.innerHTML = `
+      <div class="job-top">
+        <div class="job-icon">${job.icon}</div>
+        <div>
+          <div class="job-title">${job.title}</div>
+          <div class="job-wage">Daily Wage: ${peso(job.wage)}</div>
+        </div>
+      </div>
+      <span class="job-diff diff-${job.diff}">${job.diff}</span>
+      <div class="job-desc">${job.desc}</div>
+      <div class="job-ability">✨ ${job.ability}</div>
+    `;
+    el.addEventListener("click", ()=>{
+      document.querySelectorAll(".job-card").forEach(c=>c.classList.remove("selected"));
+      el.classList.add("selected");
+      state.job = job;
+      $("btn-job-confirm").disabled = false;
+    });
+    grid.appendChild(el);
+  });
+}
+$("btn-start").addEventListener("click", ()=>{
+  rollMarketplaceBulletin();
+  showScreen("scr-bulletin");
+});
+$("btn-bulletin-continue").addEventListener("click", ()=>{
+  initJobScreen();
+  showScreen("scr-job");
+});
+$("btn-job-confirm").addEventListener("click", ()=>{
+  showScreen("scr-goal");
+});
+
+/* ================= MARKETPLACE BULLETIN ================= */
+function rollMarketplaceBulletin(){
+  state.season = pick(SEASON_EVENTS);
+  state.dynamicEvent = Math.random() < DYNAMIC_EVENT_CHANCE ? pick(DYNAMIC_EVENTS) : null;
+  if(state.dynamicEvent && state.dynamicEvent.id==="limitedstock"){
+    state.dynamicEvent = Object.assign({}, state.dynamicEvent, {lockedColor: pick(COLORS)});
+  }
+  if(state.dynamicEvent && state.dynamicEvent.id==="foundationday"){
+    state.coins += 25;
+  }
+
+  const s = state.season;
+  let html = `
+    <div class="bulletin-head">📢 Marketplace Bulletin</div>
+    <div class="bulletin-body">
+      <div class="bulletin-icon">${s.icon}</div>
+      <h2>${s.name}</h2>
+      <div class="season-focus">Focus: ${s.focus}</div>
+      <div class="bulletin-rule"><div class="br-icon">📌</div><div>${s.rule}</div></div>
+  `;
+  if(state.dynamicEvent){
+    const e = state.dynamicEvent;
+    let extra = "";
+    if(e.id==="limitedstock"){
+      extra = ` Locked category this match: ${COLOR_META[e.lockedColor].icon} ${COLOR_META[e.lockedColor].label}.`;
+    }
+    html += `
+      <div class="event-alert">
+        <div class="ea-icon">${e.icon}</div>
+        <div><div class="ea-title">Dynamic Event: ${e.name}</div><div class="ea-desc">${e.desc}${extra}</div></div>
+      </div>
+    `;
+  }
+  html += `</div>`;
+  $("bulletin-card").innerHTML = html;
+}
+
+/* ================= GOAL SCREEN ================= */
+$("pick-consumer").addEventListener("click", ()=>{
+  state.role = "consumer";
+  state.needCard = pick(NEED_CARDS);
+  goToReveal();
+});
+$("pick-seller").addEventListener("click", ()=>{
+  state.role = "seller";
+  state.incomeGoal = pick(INCOME_GOALS);
+  goToReveal();
+});
+
+/* ================= REVEAL SCREEN ================= */
+function weightedPick(pool, weightFn){
+  const weights = pool.map(weightFn);
+  const total = weights.reduce((a,b)=>a+b,0);
+  if(total<=0) return pick(pool);
+  let r = Math.random()*total;
+  for(let i=0;i<pool.length;i++){
+    r -= weights[i];
+    if(r<=0) return pool[i];
+  }
+  return pool[pool.length-1];
+}
+
+function nextProduct(){
+  // Limited Stock: every round trades in the one locked category, cycling
+  // through its few products even if that means repeating one.
+  if(state.dynamicEvent && state.dynamicEvent.id==="limitedstock"){
+    const lockedPool = PRODUCTS.filter(p=>p.color===state.dynamicEvent.lockedColor);
+    const unused = lockedPool.filter(p=>!state.usedProducts.includes(p.name));
+    const prod = unused.length ? pick(unused) : pick(lockedPool);
+    state.usedProducts.push(prod.name);
+    return prod;
+  }
+
+  let pool = PRODUCTS.filter(p=>!state.usedProducts.includes(p.name));
+  if(pool.length===0){ state.usedProducts = []; pool = PRODUCTS.slice(); }
+
+  const weightFn = (p)=>{
+    let w = 1;
+    if(state.season && state.season.weights && (p.color in state.season.weights)){
+      w *= state.season.weights[p.color];
+    }
+    if(state.dynamicEvent && state.dynamicEvent.id==="typhoon"){
+      w *= (p.color==="food" || p.color==="school") ? 3 : 0.3;
+    }
+    return w;
+  };
+
+  const prod = weightedPick(pool, weightFn);
+  state.usedProducts.push(prod.name);
+  return prod;
+}
+function goToReveal(){
+  state.round = 0;
+  state.roundResults = [];
+  state.coins = 0;
+  showRoundReveal(true);
+}
+function showRoundReveal(isFirst){
+  const product = nextProduct();
+  state.rt = {product};
+  const inflationOn = state.dynamicEvent && state.dynamicEvent.id==="inflation";
+  const displayBase = inflationOn ? product.base*1.15 : product.base;
+  const fairMin = displayBase*FAIR_MIN_MULT;
+  const fairMax = displayBase*FAIR_MAX_MULT;
+
+  const roleBlock = state.role === "consumer"
+    ? `<div class="motive"><div class="m-icon">${state.needCard.icon}</div><div><b>Your Need:</b> ${state.needCard.name} (${state.needCard.importance})<br><span style="opacity:.8;">Buy it without getting overcharged.</span></div></div>`
+    : `<div class="motive"><div class="m-icon">${state.incomeGoal.icon}</div><div><b>Your Goal:</b> ${state.incomeGoal.name}<br><span style="opacity:.8;">Earn a fair commission on this sale.</span></div></div>`;
+
+  const seasonLine = `<div class="badge">${state.season.icon} ${state.season.name}</div>`;
+  const eventLine = state.dynamicEvent ? `<div class="badge">${state.dynamicEvent.icon} ${state.dynamicEvent.name}</div>` : "";
+
+  $("reveal-card").innerHTML = `
+    <div class="loc">Round ${state.round+1} of ${TOTAL_ROUNDS} · ${product.loc}</div>
+    <div class="prod-icon">${product.icon}</div>
+    <h2>${product.name}</h2>
+    <div class="price-row">
+      <div class="pricebox"><div class="lbl">Base Price</div><div class="val">${peso(displayBase)}</div></div>
+      <div class="pricebox"><div class="lbl">VAT</div><div class="val">${Math.round(getMult("vat")*100-100)}%</div></div>
+    </div>
+    <div class="badge-row">
+      <span class="badge">🟢 Fair Zone ${peso(fairMin)}–${peso(fairMax)}</span>
+      ${seasonLine}
+      ${eventLine}
+    </div>
+    ${roleBlock}
+  `;
+  $("btn-reveal-start").textContent = isFirst ? "Begin Round 1" : "Begin Round "+(state.round+1);
+  showScreen("scr-reveal");
+}
+$("btn-reveal-start").addEventListener("click", startRound);
+
+/* ================= ROUND SETUP ================= */
+function startRound(){
+  const product = state.rt.product;
+  const inflationOn = state.dynamicEvent && state.dynamicEvent.id==="inflation";
+  const effectiveBase = inflationOn ? product.base*1.15 : product.base;
+  const deck = makeDeck();
+  const humanHand = deck.splice(0,7);
+  const aiHand = deck.splice(0,7);
+
+  // job ability
+  if(state.job){
+    if(state.job.bonus==="extradraw"){
+      humanHand.push(deck.shift());
+    } else if(state.job.bonus==="vendorassist"){
+      if(state.role==="seller"){
+        const bc = bonusCardFor("vendorassist");
+        if(bc) humanHand.push(bc);
+      } else {
+        const bc = bonusCardFor("discount");
+        if(bc) humanHand.push(bc);
+      }
+    } else if(state.job.bonus!=="eventbonus"){
+      const bc = bonusCardFor(state.job.bonus);
+      if(bc) humanHand.push(bc);
+    }
+  }
+
+  // starting discard: a plain number card
+  let startCard = null;
+  for(let i=0;i<deck.length;i++){
+    if(deck[i].kind==="number"){ startCard = deck.splice(i,1)[0]; break; }
+  }
+  if(!startCard){ startCard = {id:"start", kind:"number", color:pick(COLORS), value:5}; }
+
+  state.rt = {
+    product,
+    base: effectiveBase,
+    price: effectiveBase,
+    fairMin: effectiveBase*FAIR_MIN_MULT,
+    fairMax: effectiveBase*FAIR_MAX_MULT,
+    deck,
+    discard:[startCard],
+    activeColor: startCard.color,
+    human: humanHand,
+    ai: aiHand,
+    turn: "human",
+    turns: 0,
+    over: false,
+    log: []
+  };
+
+  buildRoundDots();
+  $("role-pill-game").textContent = state.role==="consumer" ? "🛒 Consumer" : "🏪 Seller";
+  $("role-pill-game").className = "role-pill " + state.role;
+  $("score-pill").textContent = "🪙 "+state.coins;
+  $("season-pill-game").textContent = state.season.icon + " " + state.season.name;
+
+  showScreen("scr-game");
+  logMsg(`Round ${state.round+1}: negotiating the ${product.name} (base ${peso(product.base)}).`);
+  renderAll();
+}
+
+function buildRoundDots(){
+  const wrap = $("round-dots");
+  wrap.innerHTML = "";
+  for(let i=0;i<TOTAL_ROUNDS;i++){
+    const d = document.createElement("div");
+    d.className = "rdot";
+    if(i < state.roundResults.length){
+      const r = state.roundResults[i];
+      d.className += r.master ? " done-master" : (r.win ? " done-win" : " done-lose");
+    } else if(i === state.round){
+      d.className += " current";
+    }
+    wrap.appendChild(d);
+  }
+}
+
+/* ================= LOG ================= */
+function logMsg(msg){
+  $("log-box").textContent = msg;
+}
+
+/* ================= RENDER GAME ================= */
+function currentPrice(){ return state.rt.price; }
+
+function updateGauge(){
+  const rt = state.rt;
+  const lo = rt.base*0.6, hi = rt.base*1.5;
+  let pct = (rt.price - lo) / (hi - lo);
+  pct = Math.max(0, Math.min(1, pct));
+  $("gauge-marker").style.left = (pct*100)+"%";
+  $("gauge-price").textContent = "Deal Total: " + peso(rt.price);
+}
+
+function renderAll(){
+  const rt = state.rt;
+  updateGauge();
+
+  // opponent hand backs
+  const oppWrap = $("opp-hand");
+  oppWrap.innerHTML = "";
+  rt.ai.forEach(()=>{
+    const b = document.createElement("div");
+    b.className = "card-back";
+    oppWrap.appendChild(b);
+  });
+  $("opp-hand-label").textContent = (state.role==="consumer"?"Seller":"Consumer") + " Opponent — " + rt.ai.length + " cards";
+
+  // discard top
+  const discSlot = $("discard-slot");
+  discSlot.innerHTML = "";
+  const top = rt.discard[rt.discard.length-1];
+  const topEl = renderCardEl(top, false, true);
+  if(top.color==="wild"){
+    topEl.classList.remove("color-wild");
+    topEl.classList.add(cardColorClass({color:rt.activeColor}));
+  }
+  discSlot.appendChild(topEl);
+
+  // player hand
+  const handWrap = $("player-hand");
+  handWrap.innerHTML = "";
+  rt.human.forEach(card=>{
+    const legal = isLegal(card);
+    const el = renderCardEl(card, true, legal);
+    // click handling is bound below by the renderAll wrapper (tryPlayHuman),
+    // which routes wild cards through the color/direction modals.
+    handWrap.appendChild(el);
+  });
+
+  $("turn-flag").textContent = rt.turn==="human" ? "🟢 Your turn" : "🔴 Opponent's turn";
+  $("turn-flag").className = "turn-flag " + (rt.turn==="human" ? "you":"ai");
+
+  const drawPile = $("draw-pile");
+  const anyLegal = rt.human.some(isLegal);
+  drawPile.classList.toggle("pulse", rt.turn==="human" && !anyLegal && !rt.over);
+  buildRoundDots();
+}
+
+function shakeLog(msg){
+  logMsg(msg);
+}
+
+/* ================= LEGALITY ================= */
+function isLegal(card){
+  const rt = state.rt;
+  const top = rt.discard[rt.discard.length-1];
+  if(card.color==="wild") return true;
+  if(card.color===rt.activeColor) return true;
+  if(card.kind==="number" && top.kind==="number" && card.value===top.value) return true;
+  if(card.kind!=="number" && card.kind===top.kind) return true;
+  return false;
+}
+
+/* ================= DECK HELPERS ================= */
+function drawCards(who, n){
+  const rt = state.rt;
+  for(let i=0;i<n;i++){
+    if(rt.deck.length===0){
+      // reshuffle discard except top
+      const top = rt.discard.pop();
+      rt.deck = shuffle(rt.discard);
+      rt.discard = [top];
+    }
+    if(rt.deck.length===0) break;
+    const c = rt.deck.shift();
+    if(who==="human") rt.human.push(c); else rt.ai.push(c);
+  }
+}
+
+/* ================= PLAY LOGIC ================= */
+function applyMultiplier(mult){
+  const rt = state.rt;
+  rt.price = rt.price * mult;
+  rt.price = Math.max(rt.base*0.5, Math.min(rt.base*1.8, rt.price));
+}
+
+function playCard(who, card, chosenColor, chosenDir){
+  const rt = state.rt;
+  const hand = who==="human" ? rt.human : rt.ai;
+  const idx = hand.findIndex(c=>c.id===card.id);
+  if(idx===-1) return;
+  hand.splice(idx,1);
+  rt.discard.push(card);
+  rt.activeColor = card.color==="wild" ? (chosenColor||pick(COLORS)) : card.color;
+
+  const other = who==="human" ? "ai" : "human";
+  const actorName = who==="human" ? "You" : "Opponent";
+  let skipOther = false;
+
+  switch(card.kind){
+    case "number":
+      logMsg(`${actorName} played a ${COLOR_META[card.color].label} ${card.value}.`);
+      break;
+    case "discount": {
+      const m = getMult("discount");
+      applyMultiplier(m);
+      skipOther = true;
+      logMsg(`${actorName} applied a ${pct(m)} Discount! Deal now ${peso(rt.price)}. ${actorName} gets another turn.`);
+      break;
+    }
+    case "vat": {
+      const m = getMult("vat");
+      applyMultiplier(m);
+      drawCards(other, 2);
+      skipOther = true;
+      logMsg(`${actorName} added ${pct(m)} VAT! Deal now ${peso(rt.price)}. Opponent draws 2 cards.`);
+      break;
+    }
+    case "cashback": {
+      const m = getMult("cashback");
+      applyMultiplier(m);
+      drawCards(who, 1);
+      logMsg(`${actorName} used Cashback (${pct(m)})! Deal now ${peso(rt.price)}, and drew a bonus card.`);
+      break;
+    }
+    case "haggle": {
+      const delta = getMult("haggle");
+      const mult = chosenDir==="up" ? (1+delta) : (1-delta);
+      applyMultiplier(mult);
+      logMsg(`${actorName} haggled ${chosenDir==="up"?"up":"down"} ${Math.round(delta*100)}% in ${COLOR_META[rt.activeColor].label}. Deal now ${peso(rt.price)}.`);
+      break;
+    }
+    case "budgetalert": {
+      const m = getMult("budgetalert");
+      applyMultiplier(m);
+      drawCards(other, 4);
+      skipOther = true;
+      logMsg(`${actorName} triggered a Budget Alert (${pct(m)})! Deal now ${peso(rt.price)}. Opponent draws 4 cards.`);
+      break;
+    }
+  }
+
+  updateGauge();
+
+  // check hand empty -> round over
+  if(hand.length===0){
+    finishRound(who);
+    return;
+  }
+
+  if(skipOther){
+    rt.turn = who; // actor goes again
+  } else {
+    rt.turn = other;
+  }
+  rt.turns++;
+
+  renderAll();
+
+  if(rt.turns > 80){
+    finishRound(null); // safety cutoff
+    return;
+  }
+
+  if(!rt.over && rt.turn==="ai"){
+    setTimeout(aiTurn, 700);
+  }
+}
+
+/* ================= WILD HANDLING (HUMAN) ================= */
+let pendingWildCard = null;
+function handleHumanWild(card){
+  pendingWildCard = card;
+  $("modal-color").classList.add("active");
+}
+document.querySelectorAll(".color-choice").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const color = btn.getAttribute("data-color");
+    $("modal-color").classList.remove("active");
+    const card = pendingWildCard;
+    pendingWildCard = null;
+    if(card.kind==="haggle"){
+      pendingHaggleCard = card;
+      pendingHaggleColor = color;
+      const d = Math.round(getMult("haggle")*100);
+      $("dir-down-pct").textContent = "-"+d+"%";
+      $("dir-up-pct").textContent = "+"+d+"%";
+      $("modal-dir").classList.add("active");
+    } else {
+      playCard("human", card, color);
+    }
+  });
+});
+let pendingHaggleCard = null, pendingHaggleColor = null;
+$("dir-down").addEventListener("click", ()=>{
+  $("modal-dir").classList.remove("active");
+  playCard("human", pendingHaggleCard, pendingHaggleColor, "down");
+  pendingHaggleCard = null;
+});
+$("dir-up").addEventListener("click", ()=>{
+  $("modal-dir").classList.remove("active");
+  playCard("human", pendingHaggleCard, pendingHaggleColor, "up");
+  pendingHaggleCard = null;
+});
+
+/* override click handler for wilds: intercept before playCard when human clicks a wild */
+function tryPlayHuman(card){
+  if(card.color==="wild"){
+    handleHumanWild(card);
+  } else {
+    playCard("human", card);
+  }
+}
+
+/* ================= DRAW PILE CLICK ================= */
+$("draw-pile").addEventListener("click", ()=>{
+  const rt = state.rt;
+  if(rt.over || rt.turn!=="human") return;
+  const anyLegal = rt.human.some(isLegal);
+  if(anyLegal){ shakeLog("You still have a playable card in hand!"); return; }
+  drawCards("human", 1);
+  logMsg("You drew a card. Turn passes.");
+  rt.turn = "ai";
+  renderAll();
+  setTimeout(aiTurn, 700);
+});
+
+/* ================= AI ================= */
+function aiTurn(){
+  const rt = state.rt;
+  if(rt.over) return;
+  const legalCards = rt.ai.filter(isLegal);
+
+  const wantsUp = (state.role==="consumer"); // AI is opposite role of human
+  // opposite: if human is consumer, AI is seller -> wants price UP
+  // if human is seller, AI is consumer -> wants price DOWN
+  const aiWantsUp = state.role === "consumer";
+
+  if(legalCards.length===0){
+    drawCards("ai", 1);
+    logMsg("Opponent drew a card.");
+    rt.turn = "human";
+    renderAll();
+    return;
+  }
+
+  // priority: push price favorably using specials, else play a number, else any
+  let choice = null;
+  const specialsFav = legalCards.filter(c=>{
+    if(aiWantsUp) return c.kind==="vat" || c.kind==="budgetalert";
+    return c.kind==="discount" || c.kind==="cashback";
+  });
+  if(specialsFav.length){
+    choice = pick(specialsFav);
+  } else {
+    const numbers = legalCards.filter(c=>c.kind==="number");
+    choice = numbers.length ? pick(numbers) : pick(legalCards);
+  }
+
+  let chosenColor = null, chosenDir = null;
+  if(choice.color==="wild"){
+    // pick most common color in AI hand, fallback random
+    const counts = {};
+    rt.ai.forEach(c=>{ if(c.color!=="wild") counts[c.color]=(counts[c.color]||0)+1; });
+    let best = null, bestN = -1;
+    COLORS.forEach(c=>{ if((counts[c]||0)>bestN){ best=c; bestN=counts[c]||0; } });
+    chosenColor = best || pick(COLORS);
+    if(choice.kind==="haggle"){
+      chosenDir = aiWantsUp ? "up" : "down";
+    }
+  }
+
+  playCard("ai", choice, chosenColor, chosenDir);
+}
+
+/* patch player-hand click to use tryPlayHuman for wilds */
+const _origRenderAll = renderAll;
+renderAll = function(){
+  _origRenderAll();
+  // re-bind wild-aware handlers
+  const handWrap = $("player-hand");
+  Array.from(handWrap.children).forEach((el, i)=>{
+    const card = state.rt.human[i];
+    el.onclick = ()=>{
+      const rt = state.rt;
+      if(rt.turn!=="human" || rt.over) return;
+      if(!isLegal(card)){ shakeLog("That card doesn't match the color or type on the table."); return; }
+      tryPlayHuman(card);
+    };
+  });
+};
+
+/* ================= ROUND END ================= */
+function finishRound(emptiedBy){
+  const rt = state.rt;
+  rt.over = true;
+
+  if(emptiedBy){
+    const humanIsEmptier = emptiedBy==="human";
+    const emptierIsConsumer = (humanIsEmptier && state.role==="consumer") || (!humanIsEmptier && state.role==="seller");
+    applyMultiplier(emptierIsConsumer ? 0.97 : 1.03);
+  }
+
+  const price = rt.price;
+  const consumerWin = price <= rt.fairMax;
+  const sellerWin = price >= rt.fairMin;
+  const dealMaster = consumerWin && sellerWin;
+  const humanWin = state.role==="consumer" ? consumerWin : sellerWin;
+
+  let coinsEarned = 0;
+  if(humanWin) coinsEarned += 30;
+  if(dealMaster) coinsEarned += 20;
+  if(!humanWin && !dealMaster) coinsEarned += 5;
+  state.coins += coinsEarned;
+  $("score-pill").textContent = "🪙 " + state.coins;
+
+  state.roundResults.push({
+    win: humanWin, master: dealMaster, base: rt.base, final: price,
+    product: rt.product, coinsEarned
+  });
+
+  const savings = rt.base - price;
+  const commissionPct = ((price - rt.base)/rt.base*100);
+
+  const verdictIcon = dealMaster ? "🤝" : (humanWin ? "✅" : "❌");
+  const verdictTitle = dealMaster ? "Deal Master Bonus!" : (humanWin ? "Round Won!" : "Round Lost");
+  const verdictSub = dealMaster
+    ? "Both sides walked away happy — a genuinely fair transaction."
+    : (humanWin
+        ? (state.role==="consumer" ? "You bought smart and stayed in the fair zone." : "You earned a fair commission on this sale.")
+        : (state.role==="consumer" ? "The final price landed above what's fair for a buyer." : "The final price was too low to earn a fair commission."));
+
+  $("round-end-box").innerHTML = `
+    <div class="verdict-icon">${verdictIcon}</div>
+    <h2>${verdictTitle}</h2>
+    <div class="sub">${verdictSub}</div>
+    <div class="calc-table">
+      <div class="calc-row"><span>Base Price</span><span>${peso(rt.base)}</span></div>
+      <div class="calc-row"><span>Final Price</span><span>${peso(price)}</span></div>
+      <div class="calc-row"><span>${savings>=0?"Consumer Savings":"Consumer Overspend"}</span><span>${peso(Math.abs(savings))}</span></div>
+      <div class="calc-row"><span>Seller Margin vs Base</span><span>${commissionPct>=0?"+":""}${commissionPct.toFixed(1)}%</span></div>
+      <div class="calc-row"><span>Wise Coins Earned</span><span>🪙 ${coinsEarned}</span></div>
+    </div>
+    ${dealMaster ? '<span class="deal-master-tag">✨ Fair Deal — Both Sides Win</span>' : ""}
+    <button class="btn secondary" id="btn-round-continue" style="margin-top:14px;">Continue</button>
+  `;
+  $("modal-round-end").classList.add("active");
+  $("btn-round-continue").addEventListener("click", ()=>{
+    $("modal-round-end").classList.remove("active");
+    state.round++;
+    if(state.round >= TOTAL_ROUNDS){
+      showFinal();
+    } else {
+      showRoundReveal(false);
+    }
+  }, {once:true});
+
+  renderAll();
+}
+
+/* ================= FINAL SCREEN ================= */
+function showFinal(){
+  const wins = state.roundResults.filter(r=>r.win).length;
+  const masters = state.roundResults.filter(r=>r.master).length;
+  let eventBonus = 0;
+  if(state.job && state.job.bonus==="eventbonus"){ eventBonus = 50; state.coins += 50; }
+  const matchWin = wins >= 3;
+
+  const trophy = matchWin ? "🏆" : "📉";
+  const title = matchWin
+    ? (state.role==="consumer" ? "Smart Shopper Badge Earned!" : "Star Seller Badge Earned!")
+    : "Deal Duel Complete";
+  const sub = matchWin
+    ? (state.role==="consumer"
+        ? `You purchased your ${state.needCard.icon} ${state.needCard.name} while staying financially responsible.`
+        : `You reached your goal — ${state.incomeGoal.icon} ${state.incomeGoal.name} — through fair selling.`)
+    : "This match didn't close enough fair deals. Review your rounds below and try again.";
+
+  const recapRows = state.roundResults.map((r,i)=>{
+    const tag = r.master ? '<span class="rr-status rr-master">Deal Master</span>' : (r.win ? '<span class="rr-status rr-win">Won</span>' : '<span class="rr-status rr-lose">Lost</span>');
+    return `<div class="recap-row"><span>${r.product.icon} R${i+1}: ${r.product.name} — ${peso(r.final)}</span>${tag}</div>`;
+  }).join("");
+
+  $("final-card").innerHTML = `
+    <div class="trophy">${trophy}</div>
+    <h2>${title}</h2>
+    <p style="font-size:13.5px;color:var(--ink-soft);">${sub}</p>
+    <div class="round-recap">${recapRows}</div>
+    <div style="font-size:12.5px;color:var(--ink-soft);">Rounds Won: ${wins}/${TOTAL_ROUNDS} · Deal Master Bonuses: ${masters}${eventBonus?` · Event Staff Bonus: +${eventBonus}`:""}${(state.dynamicEvent&&state.dynamicEvent.id==="foundationday")?" · Foundation Day Bonus: +25":""}</div>
+    <div class="coins-final">🪙 ${state.coins} Wise Coins</div>
+  `;
+  showScreen("scr-final");
+}
+
+$("btn-play-again").addEventListener("click", ()=>{
+  state = {job:null, role:null, needCard:null, incomeGoal:null, usedProducts:[], round:0, roundResults:[], coins:0, season:null, dynamicEvent:null, rt:null};
+  showScreen("scr-title");
+});
+
+})();
+</script>
+</body>
+</html>
